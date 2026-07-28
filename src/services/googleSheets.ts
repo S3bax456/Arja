@@ -1,7 +1,7 @@
 import Papa from 'papaparse';
 
 // Coloca aquí tu ID de Google Sheets (lo encuentras en la URL de tu hoja de cálculo)
-export const SHEET_ID = '';
+export const SHEET_ID = '1E9pjl9evBlawLu6adHJJlfLi1szfS5ojvHccNTxaquU';
 
 export interface SheetDish {
   categoría: string;
