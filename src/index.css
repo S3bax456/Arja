@@ -1,29 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&family=Fredoka:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Montserrat:ital,wght@0,600;0,700;0,800;1,600&family=Poppins:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* TIPOGRAFÍAS DE RESTAURANT & CEVICHERÍA ARJA */
-  --font-sans: "Barlow Condensed", system-ui, -apple-system, sans-serif;
-  --font-title: "Fredoka", sans-serif;       /* Fredoka Bold 700 para Títulos y Categorías */
-  --font-category: "Fredoka", sans-serif;    /* Fredoka para Categorías */
-  --font-dish: "Barlow Condensed", sans-serif;/* Barlow Condensed para platos, descripciones y precios */
-  --font-slogan: "Barlow Condensed", sans-serif;/* Barlow Condensed para eslogans/marquee */
+  /* TIPOGRAFÍAS DE CEVICHERÍA ARJA */
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-title: "Baloo 2", cursive, sans-serif;           /* Baloo 2 para títulos principales y marca */
+  --font-category: "Montserrat", sans-serif;              /* Montserrat para categorías y encabezados */
+  --font-dish: "Poppins", sans-serif;                     /* Poppins para nombres de platos, descripciones */
+  --font-price: "Montserrat", sans-serif;                 /* Montserrat para precios destacados */
+  --font-slogan: "Poppins", sans-serif;                  /* Poppins para marquis y eslogans */
   
-  /* COLORES DE RESTAURANT & CEVICHERÍA ARJA */
-  --color-primary: #1597A5;      /* Turquesa marino */
-  --color-secondary: #E9B936;    /* Amarillo / Dorado */
-  --color-dark: #23464A;         /* Verde petróleo / oscuro */
-  --color-light: #F5F1DF;        /* Fondo Crema marfil */
-  --color-accent: #C93663;       /* Fucsia marino */
+  /* PALETA DE COLORES (CEVICHERÍA FRESCA Y MARINA - MODO OSCURO ELEGANTE) */
+  --color-primary: #0284c7;      /* Azul Océano Marino */
+  --color-secondary: #eab308;    /* Amarillo / Sol Tropical */
+  --color-dark: #1e293b;         /* Azul Oscuro Pizarra (fondo principal) */
+  --color-dark-card: #0f172a;    /* Tarjetas oscuras slate-900 */
+  --color-light: #f8fafc;        /* Texto claro principal */
+  --color-accent: #38bdf8;       /* Celeste brillante de acento */
   
-  --shadow-glass: 0 8px 32px 0 rgba(21, 151, 165, 0.12);
-  --glass-bg: rgba(255, 255, 255, 0.95);
-  --glass-border: rgba(255, 255, 255, 0.5);
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  --glass-bg: rgba(30, 41, 59, 0.85);
+  --glass-border: rgba(2, 132, 199, 0.25);
 }
 
 body {
-  background-color: var(--color-light);
-  color: var(--color-dark);
+  background-color: #0f172a;
+  color: var(--color-light);
   -webkit-font-smoothing: antialiased;
   font-family: var(--font-sans);
 }
