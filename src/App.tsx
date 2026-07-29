@@ -12,13 +12,14 @@ const RESTAURANTE_SLOGAN = "Seducción Marina";
 const RESTAURANTE_ADDRESS = "Jr. 28 de Julio # 274";
 const WHATSAPP_NUMBER = "51991166220";
 const FACEBOOK_URL = "";
-const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Jr.+28+de+Julio+274";
+const MAPS_URL = "https://maps.app.goo.gl/1jcZxLMXGqPfxGEj6";
 const LOGO_FOOTER_PATH = "";
 const BANNER_PATH = "";
 const MARQUEE_TEXT = "🐟 SEDUCCIÓN MARINA EN CADA BOCADO • CEVICHES, LECHES DE TIGRE Y DÚOS BIEN SERVIDOS • ¡TODOS CON CHILCANO DE CORTESÍA! 🌊🍋 ";
 // ==========================================
 
 const LOCAL_IMAGES: Record<string, string> = {
+  "Ceviche": "/ceviche_especial.png",
   "Ceviche Económico": "/ceviche_economico.png",
   "Ceviche Especial": "/ceviche_especial.png",
   "Leche de Tigre Clásica": "/leche_de_tigre_clasica.png",
@@ -32,7 +33,28 @@ const LOCAL_IMAGES: Record<string, string> = {
   "Chaufa de Mariscos": "/chaufa_de_mariscos.jpg",
   "Chicharrón de Pescado": "/chicharron_de_pescado.jpg",
   "Chicharrón de Pota": "/chicharron_de_pota.jpg",
-  "Chicharrón Mixto": "/chicharron_mixto.jpg"
+  "Chicharrón Mixto": "/chicharron_mixto.jpg",
+  "Té": "/te.png",
+  "Anís": "/anis.png",
+  "Manzanilla": "/manzanilla.png",
+  "Café": "/cafe.png",
+  "Chicha Morada": "/chicha_morada.png",
+  "Limonada Frozen": "/limonada_frozen.png",
+  "Limonada Americana": "/limonada_americana.png",
+  "Agua San Luis": "/agua_san_luis.png",
+  "Gaseosa de 2 1/2 Litro": "/gaseosa_2_5l.png",
+  "Gaseosa de 2 1/2 Litros": "/gaseosa_2_5l.png",
+  "Gaseosa de 1 Litro": "/gaseosa_1l.png",
+  "Gaseosa Personal de 600ml": "/gaseosa_600ml.png",
+  "Gaseosa Personal": "/gaseosa_personal.png",
+  "Chilcano Clásico": "/chilcano_clasico.png",
+  "Sudado de Pescado": "/sudado_de_pescado.png",
+  "Parihuela de Pescado": "/parihuela_de_pescado.png",
+  "Ceviche + Arroz con Mariscos + Chicharrón de Pota": "/ceviche_arroz_chicharron_pota.jpg",
+  "Ceviche + Chaufa de Mariscos + Chicharrón de Pescado": "/ceviche_chaufa_chicharron_pescado.png",
+  "Ceviche + Leche de Tigre + Arroz con Mariscos": "/ceviche_leche_arroz_mariscos.png",
+  "Ceviche + Leche de Tigre + Chaufa de Mariscos": "/ceviche_leche_chaufa_mariscos.jpg",
+  "Ceviche + Leche de Tigre + Chicharrón Mixto": "/ceviche_leche_chicharron_mixto.jpg"
 };
 
 interface DishVariant {
@@ -65,18 +87,30 @@ function processDishesWithVariants(dishesList: Dish[]): Dish[] {
   const grouped: Record<string, Dish> = {};
 
   dishesList.forEach(dish => {
-    // Detectar si el plato tiene (Económico) o (Especial) en el nombre
-    const match = dish.nombre.match(/^(.*?)\s*\((Económico|Especial)\)$/i);
+    // Caso especial para Ceviche Especial: agregar opciones Tilapia / Trucha
+    if (dish.nombre.trim() === 'Ceviche Especial') {
+      grouped[dish.nombre] = {
+        ...dish,
+        variantes: [
+          { nombre: 'Ceviche de Tilapia', precio: dish.precio || 'S/. 25.00' },
+          { nombre: 'Ceviche de Trucha', precio: dish.precio || 'S/. 25.00' }
+        ]
+      };
+      return;
+    }
+
+    // Detectar si el plato tiene (Económico), (Especial) o cualquier (Opción) en paréntesis
+    const match = dish.nombre.match(/^(.*?)\s*\((.*?)\)$/i);
 
     if (match) {
       const baseName = match[1].trim();
-      const variantName = match[2].charAt(0).toUpperCase() + match[2].slice(1).toLowerCase();
+      const variantName = match[2].trim();
 
       if (!grouped[baseName]) {
         grouped[baseName] = {
           nombre: baseName,
           descripcion: dish.descripcion,
-          imagen: dish.imagen,
+          imagen: dish.imagen || LOCAL_IMAGES[baseName] || undefined,
           precio: dish.precio,
           variantes: [{ nombre: variantName, precio: dish.precio }]
         };
@@ -85,10 +119,15 @@ function processDishesWithVariants(dishesList: Dish[]): Dish[] {
           grouped[baseName].variantes = [];
         }
         grouped[baseName].variantes!.push({ nombre: variantName, precio: dish.precio });
-        // Mantener el precio base como el menor si aplica
+        if (!grouped[baseName].imagen && (dish.imagen || LOCAL_IMAGES[baseName])) {
+          grouped[baseName].imagen = dish.imagen || LOCAL_IMAGES[baseName];
+        }
       }
     } else {
-      grouped[dish.nombre] = { ...dish };
+      grouped[dish.nombre] = {
+        ...dish,
+        imagen: dish.imagen || LOCAL_IMAGES[dish.nombre] || undefined
+      };
     }
   });
 
@@ -171,11 +210,25 @@ export default function App() {
           return;
         }
 
-        const formattedCategories: Category[] = cats
-          .filter(c => c.nombre.toLowerCase().trim() !== 'información del negocio' && c.nombre.toLowerCase().trim() !== 'informacion del negocio')
-          .map(c => {
+        // Obtener categorías desde la hoja 'Categorías' o extrayéndolas dinámicamente de 'Platos'
+        const sheetCatNames = cats
+          .map(c => c.nombre.trim())
+          .filter(name => name.toLowerCase() !== 'información del negocio' && name.toLowerCase() !== 'informacion del negocio');
+
+        const dishCatNames = Array.from(new Set(dishes.map(d => d.categoría?.trim()).filter(Boolean)));
+        
+        // Mantener orden original de 'Categorías' y agregar las adicionales que aparezcan en 'Platos'
+        const allCategoryNames = [...sheetCatNames];
+        dishCatNames.forEach(name => {
+          if (!allCategoryNames.includes(name)) {
+            allCategoryNames.push(name);
+          }
+        });
+
+        const formattedCategories: Category[] = allCategoryNames
+          .map(catName => {
             const rawItems = dishes
-              .filter(d => d.categoría === c.nombre)
+              .filter(d => d.categoría?.trim() === catName)
               .map(d => ({
                 nombre: d['nombre del plato'],
                 descripcion: d.descripción,
@@ -184,11 +237,12 @@ export default function App() {
               }));
 
             return {
-              id: c.nombre.toLowerCase().replace(/\s+/g, '-'),
-              nombre: c.nombre,
+              id: catName.toLowerCase().replace(/\s+/g, '-'),
+              nombre: catName,
               items: processDishesWithVariants(rawItems)
             };
-          });
+          })
+          .filter(c => c.items.length > 0);
 
         setCategories(formattedCategories);
         if (formattedCategories.length > 0) {
@@ -412,18 +466,6 @@ export default function App() {
               <Facebook size={20} />
             </motion.a>
           )}
-          {MAPS_URL && (
-            <motion.a
-              href={MAPS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileTap={{ scale: 0.95 }}
-              className="w-10 h-10 bg-primary/15 rounded-full flex items-center justify-center text-primary cursor-pointer hover:bg-primary/25 border border-primary/20"
-              title={RESTAURANTE_ADDRESS}
-            >
-              <MapPin size={20} />
-            </motion.a>
-          )}
           <motion.div
             onClick={() => cartCount > 0 && setShowSummary(true)}
             whileTap={{ scale: 0.95 }}
@@ -586,7 +628,7 @@ export default function App() {
                     <div className="flex-1"></div>
                     {dish.variantes && dish.variantes.length > 0 && (
                       <span className="text-[9px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full w-max mb-1 border border-primary/20">
-                        Opción: Económico / Especial
+                        Opciones disponibles
                       </span>
                     )}
                     <div className="flex items-center justify-between mt-2">
@@ -1144,12 +1186,16 @@ export default function App() {
                   >
                     <div>
                       <h4 className="font-dish font-bold text-slate-100 text-sm group-hover:text-primary transition-colors">
-                        Porción {variant.nombre}
+                        {variant.nombre}
                       </h4>
                       <p className="font-dish text-[11px] text-slate-400">
-                        {variant.nombre.toLowerCase() === 'económico' || variant.nombre.toLowerCase() === 'economico'
+                        {variant.nombre.toLowerCase().includes('tilapia')
+                          ? 'Preparado con fresca pesca de Tilapia en su punto ideal.'
+                          : variant.nombre.toLowerCase().includes('trucha')
+                          ? 'Preparado con deliciosa Trucha en su punto ideal.'
+                          : variant.nombre.toLowerCase() === 'económico' || variant.nombre.toLowerCase() === 'economico'
                           ? 'Porción estándar lista para disfrutar.'
-                          : 'Porción especial bien servida con mariscos seleccionados.'
+                          : 'Opción seleccionada lista para disfrutar.'
                         }
                       </p>
                     </div>
